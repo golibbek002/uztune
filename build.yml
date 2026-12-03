@@ -1,4 +1,4 @@
-name: Build UzTune
+name: .github/workflows/Build UzTune
 
 on:
   push:
