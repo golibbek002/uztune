@@ -1,0 +1,34 @@
+name: Build UzTune
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  dsp-tests:
+    name: DSP tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the pitch-correction tests
+        run: |
+          g++ -O2 -std=c++17 tests/dsp_test.cpp -o dsp_test
+          ./dsp_test
+          ./dsp_test 44100
+
+  windows-vst3:
+    name: Windows VST3
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (downloads JUCE automatically)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build VST3
+        run: cmake --build build --config Release --target UzTune_VST3 --parallel
+      - name: Upload the plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: UzTune-VST3-Windows
+          # the parent folder is uploaded, so the zip contains the UzTune.vst3 folder itself
+          path: build/UzTune_artefacts/Release/VST3
